@@ -1,5 +1,9 @@
 # Bunvision
 
+[![build](https://github.com/Iotatg/bunvision/actions/workflows/build.yml/badge.svg)](https://github.com/Iotatg/bunvision/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/Iotatg/bunvision?label=apk)](https://github.com/Iotatg/bunvision/releases/latest)
+[![license](https://img.shields.io/github/license/Iotatg/bunvision)](LICENSE)
+
 An OTT-style movie and series app for Android, in **pure Kotlin + Jetpack Compose**.
 The interface is a full implementation of the "OTT Platform" visual language —
 black ground, one red accent, Montserrat + Raleway, pill tabs, flat four-item nav.
@@ -40,10 +44,10 @@ export ANDROID_HOME=/path/to/android-sdk
 ./gradlew :app:assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Prebuilt: `dist/Bunvision-1.0.0-debug.apk` (25 MB, debug-signed). Copy to a phone,
-allow install from unknown sources, open.
+Prebuilt: **[Bunvision-1.0.0-debug.apk](https://github.com/Iotatg/bunvision/releases/download/v1.0.0/Bunvision-1.0.0-debug.apk)**
+(25 MB, debug-signed, `minSdk 26`). Copy to a phone, allow install from unknown sources, open.
 
-Requirements: JDK 17+, Android SDK Platform 37.1, Build-Tools 36+.
+Requirements: JDK 17+, Android SDK Platform 37.1, Build-Tools 37.0.0.
 AGP 9 compiles Kotlin itself — there is intentionally no `org.jetbrains.kotlin.android` plugin.
 
 ---
