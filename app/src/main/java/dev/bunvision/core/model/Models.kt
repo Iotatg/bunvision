@@ -13,6 +13,15 @@ data class Episode(
     val season: Int = 1,
 )
 
+/**
+ * One catalogue entry.
+ *
+ * [streamUrl] is a full-length stream the user is entitled to (their own
+ * Jellyfin library, or a direct link they supplied). [trailerUrl] is an
+ * official trailer. A title with neither is browse-only: Bunvision will show
+ * the artwork, synopsis and episodes, and say plainly that no source is
+ * connected instead of pretending to have one.
+ */
 data class Title(
     val id: String,
     val title: String,
@@ -25,12 +34,12 @@ data class Title(
     val backdropUrl: String?,
     val score: Double,
     val kind: TitleKind = TitleKind.MOVIE,
-    /** Where this title came from: "archive", "jellyfin" or "demo". */
+    /** "apple", "tvmaze", "tmdb", "jellyfin" or "link". */
     val source: String,
-    /** Playable URL. May be null until resolved lazily (see ContentSource). */
     val streamUrl: String? = null,
-    /** Internet Archive identifier, when the title is served from archive.org. */
-    val archiveId: String? = null,
+    val trailerUrl: String? = null,
+    /** Provider id, used to fetch detail lazily. */
+    val externalId: String? = null,
     val episodes: List<Episode> = emptyList(),
     val cast: List<String> = emptyList(),
 ) {
@@ -49,6 +58,11 @@ data class Title(
             runtimeLabel.ifBlank { null },
             genres.firstOrNull(),
         ).joinToString("  ·  ")
+
+    /** True when the user actually owns a full-length copy. */
+    val owned: Boolean get() = !streamUrl.isNullOrBlank()
+
+    val playable: Boolean get() = owned || !trailerUrl.isNullOrBlank()
 }
 
 data class Rail(

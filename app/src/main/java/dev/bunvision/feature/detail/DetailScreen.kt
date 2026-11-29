@@ -122,8 +122,10 @@ fun DetailScreen(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Spacer(Modifier.height(8.dp))
-                        StarsRating(value = (title.score / 2.0).coerceIn(0.0, 5.0))
+                        if (title.score > 0) {
+                            Spacer(Modifier.height(8.dp))
+                            StarsRating(value = (title.score / 2.0).coerceIn(0.0, 5.0))
+                        }
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = title.metaLine,
@@ -157,7 +159,12 @@ fun DetailScreen(
                     Spacer(Modifier.height(16.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RedButton(
-                            text = if (progress != null && progress.fraction > 0.02f) "Resume" else "Play",
+                            text = when {
+                                progress != null && progress.fraction > 0.02f -> "Resume"
+                                !title.owned && title.playable -> "Play Trailer"
+                                !title.playable -> "No Source"
+                                else -> "Play"
+                            },
                             icon = Icons.Rounded.PlayArrow,
                             onClick = onPlay,
                         )
@@ -178,6 +185,18 @@ fun DetailScreen(
                             background = Color.Transparent,
                             tint = BunWhite,
                             size = 30.dp,
+                        )
+                    }
+                    if (!title.owned) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = if (title.playable) {
+                                "Plays the official trailer. Connect your own library in Profile to watch the full title."
+                            } else {
+                                "No source connected for this title yet. Add your library in Profile."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = BunGrayDim,
                         )
                     }
                 }

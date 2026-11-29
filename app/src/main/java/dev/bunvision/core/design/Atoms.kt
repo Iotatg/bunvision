@@ -467,3 +467,48 @@ fun Avatar(
         }
     }
 }
+
+/**
+ * Shared single-line input. Same shell as the sign-in fields so the two
+ * screens can't drift apart.
+ */
+@Composable
+fun BunInput(
+    hint: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    keyboardType: androidx.compose.ui.text.input.KeyboardType =
+        androidx.compose.ui.text.input.KeyboardType.Text,
+    secret: Boolean = false,
+) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(BunShapes.Field)
+            .background(BunCard)
+            .border(1.dp, BunLineSoft, BunShapes.Field)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+    ) {
+        if (value.isEmpty()) {
+            Text(hint, style = MaterialTheme.typography.bodyMedium, color = BunGrayFaint)
+        }
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(color = BunWhite),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(BunRed),
+            visualTransformation = if (secret) {
+                androidx.compose.ui.text.input.PasswordVisualTransformation()
+            } else {
+                androidx.compose.ui.text.input.VisualTransformation.None
+            },
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = keyboardType,
+                imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}

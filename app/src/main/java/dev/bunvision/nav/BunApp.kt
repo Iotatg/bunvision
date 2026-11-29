@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,10 +30,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.bunvision.core.data.Catalog
 import dev.bunvision.core.design.BunBlack
 import dev.bunvision.core.design.BunBottomBar
 import dev.bunvision.core.design.BunMotion
+import dev.bunvision.core.design.BunRed
 import dev.bunvision.core.design.BunWhite
 import dev.bunvision.core.design.BunvisionTheme
 import dev.bunvision.core.model.Episode
@@ -122,18 +123,22 @@ private fun AppContent(vm: BunViewModel) {
                     onProfile = { push(Route.Profile) },
                 )
 
-                is Route.Detail -> DetailScreen(
-                    title = route.title,
-                    saved = vm.isSaved(route.title.id),
-                    progress = state.progress[route.title.id],
-                    related = relatedTo(route.title),
-                    sourceLabel = state.sourceLabel,
-                    onBack = pop,
-                    onPlay = { push(Route.Player(route.title, route.title.episodes.firstOrNull())) },
-                    onPlayEpisode = { episode -> push(Route.Player(route.title, episode)) },
-                    onOpen = { push(Route.Detail(it)) },
-                    onSave = { vm.toggleSaved(route.title) },
-                )
+                is Route.Detail -> {
+                    var full by remember(route.title.id) { mutableStateOf(route.title) }
+                    LaunchedEffect(route.title.id) { full = vm.detail(route.title) }
+                    DetailScreen(
+                        title = full,
+                        saved = vm.isSaved(full.id),
+                        progress = state.progress[full.id],
+                        related = relatedTo(full, state.catalogue),
+                        sourceLabel = state.sourceLabel,
+                        onBack = pop,
+                        onPlay = { push(Route.Player(full, full.episodes.firstOrNull())) },
+                        onPlayEpisode = { episode -> push(Route.Player(full, episode)) },
+                        onOpen = { push(Route.Detail(it)) },
+                        onSave = { vm.toggleSaved(full) },
+                    )
+                }
 
                 is Route.Player -> PlayerScreen(
                     title = route.title,
@@ -150,6 +155,9 @@ private fun AppContent(vm: BunViewModel) {
                     email = state.email,
                     mode = state.mode,
                     sourceLabel = state.sourceLabel,
+                    hasLibrary = vm.hasLibrary(),
+                    onConnectLibrary = { url, user, pass -> vm.configureJellyfin(url, user, pass) },
+                    onDisconnectLibrary = vm::disconnectJellyfin,
                     autoplayNext = state.autoplayNext,
                     autoplayPreviews = state.autoplayPreviews,
                     onAutoplayNext = vm::setAutoplayNext,
@@ -234,7 +242,7 @@ private fun MainTabs(
                     BunTab.LAUGHS -> LaughsScreen(
                         state = state,
                         laughs = vm.laughs(),
-                        all = Catalog.all,
+                        all = state.catalogue,
                         onQuery = vm::onQueryChange,
                         onOpen = onOpen,
                     )
@@ -248,6 +256,17 @@ private fun MainTabs(
                     )
                 }
             }
+
+            if (state.booting && state.feed == null) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(BunBlack),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(color = BunRed, strokeWidth = 2.dp)
+                }
+            }
         }
         BunBottomBar(
             selected = state.tab,
@@ -256,10 +275,10 @@ private fun MainTabs(
     }
 }
 
-private fun relatedTo(title: Title): List<Title> {
-    val sameGenre = Catalog.all.filter { other ->
+private fun relatedTo(title: Title, pool: List<Title>): List<Title> {
+    val sameGenre = pool.filter { other ->
         other.id != title.id && other.genres.any { it in title.genres }
     }
-    val fallback = Catalog.all.filter { it.id != title.id }
+    val fallback = pool.filter { it.id != title.id }
     return (sameGenre + fallback).distinctBy { it.id }.take(10)
 }

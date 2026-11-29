@@ -202,7 +202,7 @@ private fun FilmsTab(
         }
         item {
             PosterRail(
-                title = "New in the archive",
+                title = "New Releases",
                 items = films.sortedByDescending { it.year ?: 0 }.take(10),
                 onOpen = onOpen,
                 progress = state.progress,

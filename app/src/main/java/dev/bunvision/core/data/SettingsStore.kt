@@ -3,7 +3,7 @@ package dev.bunvision.core.data
 import android.content.Context
 import dev.bunvision.core.model.WatchProgress
 
-enum class SourceMode { ARCHIVE_CATALOG, ARCHIVE_LIVE, JELLYFIN }
+enum class SourceMode { CHARTS, JELLYFIN }
 
 /**
  * Small, boring, synchronous preference store. No DataStore dependency needed
@@ -16,8 +16,8 @@ class SettingsStore(context: Context) {
 
     var mode: SourceMode
         get() = runCatching {
-            SourceMode.valueOf(prefs.getString(KEY_MODE, SourceMode.ARCHIVE_CATALOG.name)!!)
-        }.getOrDefault(SourceMode.ARCHIVE_CATALOG)
+            SourceMode.valueOf(prefs.getString(KEY_MODE, SourceMode.CHARTS.name)!!)
+        }.getOrDefault(SourceMode.CHARTS)
         set(value) = prefs.edit().putString(KEY_MODE, value.name).apply()
 
     var signedIn: Boolean

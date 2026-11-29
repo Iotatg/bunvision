@@ -6,10 +6,10 @@ import dev.bunvision.core.model.Title
 /**
  * Everything Bunvision can play comes through one of these.
  *
- * The player, the detail sheet and the rails never know whether a title lives
- * on archive.org, on your own Jellyfin server, or in the bundled demo set.
- * That separation is what keeps the UI honest: no screen is allowed to
- * hard-code a content vendor.
+ * The player, the detail sheet and the rails never know whether a title comes
+ * from a public catalogue or from a server the user owns. That separation is
+ * what keeps the UI honest: no screen is allowed to hard-code a vendor, and
+ * the player asks for a URL instead of assuming one exists.
  */
 interface ContentSource {
 
@@ -23,9 +23,9 @@ interface ContentSource {
     suspend fun detail(id: String): Title?
 
     /**
-     * Resolves a playable URL. Sources that already know the URL return it;
-     * others (archive.org, Jellyfin) look it up on demand so the catalog can
-     * be listed without touching a single byte of video.
+     * Resolves a playable URL for content the user is entitled to. Catalogue
+     * sources return null here on purpose — they describe titles, they do not
+     * own them.
      */
     suspend fun resolveStream(title: Title): String?
 }

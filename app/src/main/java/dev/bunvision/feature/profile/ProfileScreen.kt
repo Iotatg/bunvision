@@ -29,16 +29,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.bunvision.core.data.SourceMode
 import dev.bunvision.core.design.Avatar
 import dev.bunvision.core.design.BunBlack
+import dev.bunvision.core.design.BunCard
 import dev.bunvision.core.design.BunGray
 import dev.bunvision.core.design.BunGrayFaint
+import dev.bunvision.core.design.BunInput
+import dev.bunvision.core.design.RedButton
 import dev.bunvision.core.design.BunRed
 import dev.bunvision.core.design.BunShapes
 import dev.bunvision.core.design.BunToggle
@@ -52,6 +60,9 @@ fun ProfileScreen(
     email: String,
     mode: SourceMode,
     sourceLabel: String,
+    hasLibrary: Boolean,
+    onConnectLibrary: (String, String, String) -> Unit,
+    onDisconnectLibrary: () -> Unit,
     autoplayNext: Boolean,
     autoplayPreviews: Boolean,
     onAutoplayNext: (Boolean) -> Unit,
@@ -131,7 +142,16 @@ fun ProfileScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = BunGrayFaint,
             )
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(22.dp))
+
+            SourcePanel(
+                sourceLabel = sourceLabel,
+                hasLibrary = hasLibrary,
+                onConnect = onConnectLibrary,
+                onDisconnect = onDisconnectLibrary,
+            )
+
+            Spacer(Modifier.height(18.dp))
 
             SettingsRow(
                 icon = Icons.Rounded.Games,
@@ -190,7 +210,7 @@ fun ProfileScreen(
             )
             Spacer(Modifier.height(14.dp))
             Text(
-                text = "Streaming from $sourceLabel. Bunvision links to the source; it never hosts or re-uploads media.",
+                text = "Catalogue: $sourceLabel. Bunvision links to sources you are entitled to use; it never hosts or re-uploads media.",
                 style = MaterialTheme.typography.bodySmall,
                 color = BunGrayFaint,
             )
@@ -206,4 +226,66 @@ private fun Chevron() {
         tint = BunGray,
         modifier = Modifier.size(18.dp),
     )
+}
+
+@Composable
+private fun SourcePanel(
+    sourceLabel: String,
+    hasLibrary: Boolean,
+    onConnect: (String, String, String) -> Unit,
+    onDisconnect: () -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    var url by remember { mutableStateOf("") }
+    var user by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(BunShapes.Card)
+            .background(BunCard)
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Content source",
+            style = MaterialTheme.typography.titleSmall,
+            color = BunWhite,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = if (hasLibrary) "Your library is connected." else "Charts only. Connect your own server to play full titles.",
+            style = MaterialTheme.typography.bodySmall,
+            color = BunGrayFaint,
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = sourceLabel,
+            style = MaterialTheme.typography.bodySmall,
+            color = BunGray,
+        )
+        Spacer(Modifier.height(12.dp))
+
+        if (hasLibrary) {
+            RedButton(text = "Disconnect library", onClick = onDisconnect)
+        } else if (!open) {
+            RedButton(text = "Connect Jellyfin", onClick = { open = true })
+        } else {
+            BunInput(
+                hint = "http://192.168.1.10:8096",
+                value = url,
+                onValueChange = { url = it },
+                keyboardType = KeyboardType.Uri,
+            )
+            Spacer(Modifier.height(8.dp))
+            BunInput(hint = "Username", value = user, onValueChange = { user = it })
+            Spacer(Modifier.height(8.dp))
+            BunInput(hint = "Password", value = pass, onValueChange = { pass = it }, secret = true)
+            Spacer(Modifier.height(12.dp))
+            RedButton(
+                text = "Connect",
+                onClick = { onConnect(url.trim(), user.trim(), pass) },
+            )
+        }
+    }
 }
